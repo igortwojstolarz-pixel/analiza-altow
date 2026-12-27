@@ -254,7 +254,7 @@ def plan(teraz, zapis=True, zawsze=False, te_same=False, hist=None):
     w = dict(cena=cena, otwarcie=otw, dyst=dyst, kier=kier, w=mnoznik(btc, teraz), pary=[], top=[], wykluczone=[])
     if abs(dyst) < 0.01 and not zawsze:
         return w | dict(stan="niezdecydowana")
-    pula = [s for s, x in bilety.items() if s.endswith("-USDT") and not s.startswith("NC") and s not in POZA
+    pula = [s for s, x in bilety.items() if s.endswith("-USDT") and not s.startswith("NC") and s not in POZA and not set(s) & set("<>&\"'")
             and float(x["quoteVolume"]) >= 5e6]
     print(f"Sprawdzam {len(pula)} par na BingX...")
     with ThreadPoolExecutor(3) as ex:
