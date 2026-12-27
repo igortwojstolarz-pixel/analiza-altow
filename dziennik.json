@@ -1,0 +1,149 @@
+[
+ {
+  "czas": 1798393773293,
+  "btc": 49997.1,
+  "dyst": 0.07713371020837267,
+  "stan": "setup",
+  "mnoznik": 0.8507955894007476,
+  "pary": [
+   {
+    "para": "MAGMA-USDT",
+    "kier": -1,
+    "kier_btc": 1,
+    "z_wykresu": true,
+    "gora": 42,
+    "dol": 79,
+    "wejscie": 0.47834,
+    "stop": 0.5752721428571428,
+    "stop_btc": 0.3814078571428572,
+    "zmiana": 1.3003,
+    "wyniki": {
+     "plan12": {
+      "R": 0.017967827272392475,
+      "ruch": 0.004641050298950566,
+      "cena": 0.47612,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     },
+     "plan48": {
+      "R": 0.017967827272392475,
+      "ruch": 0.004641050298950566,
+      "cena": 0.47612,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     },
+     "btc12": {
+      "R": -0.02783741203345508,
+      "ruch": -0.004641050298950566,
+      "cena": 0.47612,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     },
+     "btc48": {
+      "R": -0.02783741203345508,
+      "ruch": -0.004641050298950566,
+      "cena": 0.47612,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     }
+    }
+   },
+   {
+    "para": "PUMP-USDT",
+    "kier": -1,
+    "kier_btc": 1,
+    "z_wykresu": true,
+    "gora": 27,
+    "dol": 35,
+    "wejscie": 0.003418,
+    "stop": 0.0035365714285714284,
+    "stop_btc": 0.0032994285714285716,
+    "zmiana": 0.121,
+    "wyniki": {
+     "plan12": {
+      "R": -0.585453012048194,
+      "ruch": -0.01930953774136923,
+      "cena": 0.003484,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     },
+     "plan48": {
+      "R": -0.585453012048194,
+      "ruch": -0.01930953774136923,
+      "cena": 0.003484,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     },
+     "btc12": {
+      "R": 0.527800000000001,
+      "ruch": 0.01930953774136923,
+      "cena": 0.003484,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     },
+     "btc48": {
+      "R": 0.527800000000001,
+      "ruch": 0.01930953774136923,
+      "cena": 0.003484,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     }
+    }
+   },
+   {
+    "para": "ZEC-USDT",
+    "kier": 1,
+    "kier_btc": 1,
+    "z_wykresu": false,
+    "gora": 0,
+    "dol": 0,
+    "wejscie": 823.98,
+    "stop": 804.1889285714286,
+    "stop_btc": 804.1889285714286,
+    "zmiana": 0.0269,
+    "wyniki": {
+     "plan12": {
+      "R": 0.46465498511233383,
+      "ruch": 0.012160489332265323,
+      "cena": 834.0,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     },
+     "plan48": {
+      "R": 0.46465498511233383,
+      "ruch": 0.012160489332265323,
+      "cena": 834.0,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     },
+     "btc12": {
+      "R": 0.46465498511233383,
+      "ruch": 0.012160489332265323,
+      "cena": 834.0,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     },
+     "btc48": {
+      "R": 0.46465498511233383,
+      "ruch": 0.012160489332265323,
+      "cena": 834.0,
+      "czas": 1798395120000,
+      "stop": false,
+      "zamkniete": false
+     }
+    }
+   }
+  ]
+ }
+]
