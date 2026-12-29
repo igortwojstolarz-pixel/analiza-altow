@@ -8,8 +8,8 @@ import dziennik as d
 
 
 STYL = "#stan{border-left:3px solid var(--gora);padding:10px 14px;margin:0 0 20px;background:var(--karta)}#stan ol{margin:6px 0;padding-left:22px}#stan input{font:inherit;width:100%;max-width:420px;padding:6px 10px;margin:6px 8px 6px 0;border:1px solid var(--dawne);border-radius:8px;background:var(--tlo);color:var(--tusz)}#stan button{font:inherit;padding:6px 14px;margin-right:8px;border-radius:8px;border:1px solid var(--dawne);background:none;color:var(--tusz);cursor:pointer}"
-# klucz wlasciciela lezy w jego przegladarce, wiec strona moze laczyc sie tylko ze soba i z API GitHuba
-OCHRONA = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; connect-src \'self\' https://api.github.com; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src \'self\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer">'
+# klucz wlasciciela lezy w jego przegladarce, wiec strona moze laczyc sie tylko ze soba, z API GitHuba i z publicznymi cenami Binance
+OCHRONA = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; connect-src \'self\' https://api.github.com https://data-api.binance.vision; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src \'self\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer">'
 # strona sama sprawdza, czy jest nowsza wersja: GitHub Pages pozwala przegladarce trzymac stara do 10 minut
 SKRYPT = """
 const W=__WERSJA__,REPO='__REPO__',st=document.getElementById('stan'),gz=document.getElementById('teraz');

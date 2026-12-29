@@ -294,6 +294,44 @@ def plan(teraz, zapis=True, zawsze=False, te_same=False, hist=None):
     return w
 
 
+# ---------- trend BTC na 5 interwalach ----------
+
+TRENDY = [("15m", "15 min"), ("1h", "1h"), ("4h", "4h"), ("1d", "1 dzień"), ("1w", "1 tydzień")]
+
+
+def trend(c):
+    """Trend z cen zamkniecia (ostatnia = biezaca cena): (1 bullish / -1 bearish / 0 mieszany, cena wzgledem EMA 50, EMA 20 wzgledem EMA 50).
+
+    To samo liczy w przegladarce JS_TREND; zmiany trzeba robic w obu miejscach.
+    """
+    if len(c) < 100:
+        raise RuntimeError("Za mało świec do policzenia trendu.")
+    e20 = e50 = c[0]
+    for x in c[1:]:
+        e20 += (x - e20) * 2 / 21
+        e50 += (x - e50) * 2 / 51
+    a, b = c[-1] / e50 - 1, e20 / e50 - 1
+    return (1 if a > 0 and b > 0 else -1 if a < 0 and b < 0 else 0), a, b
+
+
+def sekcja_trend(teraz):
+    """Tabela trendu BTC; zwraca (html, lista bledow). Otwarta strona sama odswieza ja co minute."""
+    wiersze, bledy = "", []
+    for interwal, nazwa in TRENDY:
+        try:
+            k, a, b = trend([float(x[4]) for x in binance(f"/api/v3/klines?symbol=BTCUSDT&interval={interwal}&limit=1000")])
+            kom = (f'<td class="{["tr-m", "tr-g", "tr-d"][k]}">{["● Mieszany", "▲ Bullish", "▼ Bearish"][k]}</td>'
+                   f'<td>{"+" if a > 0 else ""}{liczba(100 * a, 1)}%</td><td>{"nad" if b > 0 else "pod"}</td>')
+        except Exception as e:
+            bledy.append(e)
+            kom = '<td class="tr-m">brak danych</td><td>–</td><td>–</td>'
+        wiersze += f'<tr data-i="{interwal}"><td>{nazwa}</td>{kom}</tr>'
+    return (f'<section id="trend"><h2>Trend BTC</h2><div class="przewin"><table><thead><tr><th>Interwał</th><th>Trend</th><th>Od EMA 50</th><th>EMA 20</th></tr></thead>'
+            f'<tbody>{wiersze}</tbody></table></div><p class="maly" id="trend-czas">Stan na {czas(teraz)}.</p>'
+            '<p class="maly">„Od EMA 50” to odległość ceny od tej średniej. Bullish: cena i EMA 20 są nad EMA 50. Bearish: obie są pod nią. Mieszany: jedna nad, druga pod. Liczy się też trwająca świeca, więc wynik może się zmienić do jej zamknięcia. '
+            'To opis trendu, nie sygnał, i nie zmienia planu na alty: plan patrzy na cenę względem otwarcia tygodnia.</p></section>'), bledy
+
+
 # ---------- nalozony wykres ----------
 
 def nakladka(t, lc, krok, okno, horyzont, prog=0.8, bar=H):
@@ -591,6 +629,8 @@ rect.popyt,.legenda .k-popyt{fill:var(--gora);background:var(--gora);opacity:.18
 rect.kons{fill:none;stroke:var(--szary);stroke-width:1.5;stroke-dasharray:5 3}.legenda .k-kons{height:12px;border:1.5px dashed var(--szary)}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}nav a{padding:6px 14px;border-radius:8px;border:1px solid var(--dawne);color:var(--tusz);text-decoration:none}nav a[aria-current]{background:var(--tusz);color:var(--karta)}
 @media(max-width:700px){main{padding:16px 10px 32px}section{padding:14px}.wykres,.wykres-sw{overflow-x:auto}.wykres svg,.wykres-sw svg{width:760px}.dymek{max-width:320px}}
+.tr-g,.tr-d{font-weight:600}.tr-g{color:var(--gora)}.tr-d{color:var(--dol)}.tr-m{color:var(--szary)}
+@media(max-width:700px){#trend th,#trend td{padding-right:10px}}
 .stop{stroke:var(--tusz);stroke-width:1.5;stroke-dasharray:8 4}.poziom{stroke:var(--tusz);stroke-width:1.2}svg text.opis{fill:var(--tusz);font-weight:600}summary{cursor:pointer}
 """
 JS = """
@@ -605,6 +645,18 @@ if(g>0){const [a,n,m]=d.potem[g];t.textContent=n?`Po ${gm(g*d.bh)}: ${a} z ${n} 
 else t.textContent=g===0?'Teraz':`${gm(-g*d.bh)} temu: ${pl(d.teraz[(g-d.lewo)/d.krok],1)} względem teraz`;
 t.hidden=false;const p=x/d.W*r.width;t.style.left=Math.max(0,Math.min(r.width-t.offsetWidth,p>r.width/2?p-t.offsetWidth-12:p+12))+'px'};
 s.onpointerleave=()=>{t.hidden=true;k.setAttribute('visibility','hidden')}});
+"""
+# tabela trendu na zywo: publiczne ceny Binance, bez klucza; gdy sie nie uda, zostaje stan z ostatniej analizy
+JS_TREND = """
+(()=>{const w=[...document.querySelectorAll('#trend tr[data-i]')],st=document.getElementById('trend-czas');if(!w.length)return;
+const trend=c=>{if(c.length<100)throw 0;let x=c[0],y=c[0];for(const v of c.slice(1)){x+=(v-x)*2/21;y+=(v-y)*2/51}const a=c[c.length-1]/y-1,b=x/y-1;return[a>0&&b>0?1:a<0&&b<0?-1:0,a,b]};
+let ost=0,trwa=false;
+async function licz(){if(trwa||document.hidden||Date.now()-ost<55e3)return;trwa=true;ost=Date.now();
+try{const d=await Promise.all(w.map(async r=>{const o=await fetch('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval='+r.dataset.i+'&limit=1000',{cache:'no-store',credentials:'omit'});if(!o.ok)throw 0;return trend((await o.json()).map(k=>+k[4]))}));
+d.forEach(([k,a,b],i)=>{const t=w[i].cells,p=(100*a).toFixed(1);t[1].className=k>0?'tr-g':k<0?'tr-d':'tr-m';t[1].textContent=k>0?'▲ Bullish':k<0?'▼ Bearish':'● Mieszany';
+t[2].textContent=(a>0?'+':'')+p.replace('.',',').replace('-','−')+'%';t[3].textContent=b>0?'nad':'pod'});
+st.textContent='Na żywo, stan na '+new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'. Odświeża się co minutę.'}catch(e){}trwa=false}
+licz();setInterval(licz,6e4);document.addEventListener('visibilitychange',licz)})();
 """
 
 
@@ -634,6 +686,8 @@ def buduj(teraz, p, plik=None, menu="", test=False):
     if pary:
         guziki = "".join(f'<button aria-pressed="{"false" if i else "true"}">{x["para"]}</button>' for i, x in enumerate(p["pary"]))
         pary = f'<section><h2>Wykresy wybranych par</h2><div class="zakladki">{guziki}</div>{pary}</section>'
+    trendy, b = sekcja_trend(teraz)
+    bledy += b
     print("Szukam podobnych wykresów BTC...")
     try:
         widoki, przyciski = "", ""
@@ -651,9 +705,9 @@ def buduj(teraz, p, plik=None, menu="", test=False):
     proba = "<p class='uwaga'><b>Tryb testowy:</b> pominięto zasadę 1% od otwarcia. To nie jest wynik planu.</p>" if test else ""
     (plik or STRONA).write_text(f"""<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Analiza {czas(teraz, False)}</title><style>{CSS}</style></head><body><main>{menu}<h1>Analiza: {czas(teraz)}</h1>{proba}
-<section><h2>Plan na alty: {tytul}</h2>{stan}{tresc}</section>{pary}<section><h2>BTC: podobne wykresy z przeszłości</h2>{wyk}</section>
+{trendy}<section><h2>Plan na alty: {tytul}</h2>{stan}{tresc}</section>{pary}<section><h2>BTC: podobne wykresy z przeszłości</h2>{wyk}</section>
 <p class="maly">Analiza informacyjna, nie porada inwestycyjna. Alty mają cienką płynność, luki cenowe i nagłe zmiany fundingu. Program nie składa zleceń.</p>
-</main><script>{JS}</script></body></html>""", "utf-8")
+</main><script>{JS}{JS_TREND}</script></body></html>""", "utf-8")
     return tytul, bledy
 
 
