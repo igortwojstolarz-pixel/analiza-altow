@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install numpy
-      - run: python testy/objecie_strefa_trend.py
+      - run: python testy/falszywe_wybicie_objecie.py
       - name: Zapis wyniku
         run: |
           git config user.name "github-actions[bot]"
